@@ -1,134 +1,235 @@
 # Customer Conversion Prediction
 
-A machine learning project to predict whether a customer will convert based on demographic information, browsing behaviour, engagement, traffic source, and campaign-related features.
+A machine learning project to predict whether a customer is likely to convert based on demographic characteristics, browsing behaviour, engagement, previous purchase history, traffic source, and campaign-related features.
 
 ## 📌 Project Overview
 
-The objective of this project is to identify customers who are more likely to convert and understand the factors associated with customer conversion.
+The objective of this project is to identify customers with a higher probability of conversion and understand the behavioural factors associated with customer conversion.
 
-The project includes exploratory data analysis, data preprocessing, feature engineering, multiple classification models, model evaluation, and probability threshold optimization.
+The project covers:
+
+* Exploratory Data Analysis (EDA)
+* Missing-value analysis
+* Feature engineering
+* Numerical and categorical preprocessing
+* Classification model development
+* Model evaluation
+* Probability threshold optimization
+
+---
 
 ## 📊 Dataset
 
-The dataset contains **10,000 customer records** with information related to:
+The training dataset contains **10,000 customer records and 14 original columns**. The features capture customer demographics, browsing behaviour, engagement, marketing information, and conversion outcomes.
 
-- Age
-- Income
-- City Tier
-- Device Type
-- Traffic Source
-- Pages Viewed
-- Products Viewed
-- Time on Site
-- Previous Purchases
-- Discount Seen
-- Browser Version
-- Campaign Code
+### Features
+
+| Feature              | Description                               |
+| -------------------- | ----------------------------------------- |
+| `User_ID`            | Unique customer identifier                |
+| `Age`                | Customer age                              |
+| `Income`             | Customer income                           |
+| `City_Tier`          | Customer city tier                        |
+| `Device_Type`        | Device used by the customer               |
+| `Traffic_Source`     | Source through which the customer arrived |
+| `Pages_Viewed`       | Number of pages viewed                    |
+| `Products_Viewed`    | Number of products viewed                 |
+| `Time_On_Site`       | Time spent on the website                 |
+| `Previous_Purchases` | Number of previous purchases              |
+| `Discount_Seen`      | Whether the customer saw a discount       |
+| `Browser_Version`    | Browser version used                      |
+| `Campaign_Code`      | Marketing campaign identifier             |
+| `Converted`          | Target variable                           |
 
 ### Target Variable
 
 `Converted`
 
-- `0` → Customer did not convert
-- `1` → Customer converted
+* `0` → Customer did not convert
+* `1` → Customer converted
 
-The dataset contains **10,000 rows and 14 original columns**. Several features contain missing values, including Age, Income, and Time on Site.
+---
 
 ## 🔍 Exploratory Data Analysis
 
-The analysis examined:
+The analysis included:
 
-- Data types and missing values
-- Unique values across features
-- Numerical and categorical variables
-- Customer engagement behaviour
-- Conversion distribution
-- Relationships between customer attributes and conversion
+* Dataset structure and data types
+* Unique-value analysis
+* Missing-value analysis
+* Numerical and categorical feature identification
+* Conversion distribution
+* Comparison of conversion rates across missing and non-missing groups
+* Analysis of customer engagement variables
+
+The dataset contains missing values in:
+
+* `Age`
+* `Income`
+* `Time_On_Site`
+
+while the remaining original features are complete.
+
+---
 
 ## 🛠️ Feature Engineering
 
-Additional features were created to capture customer behaviour and engagement:
+Behavioural and missingness-related features were created to provide additional signals to the models.
 
-- `missing_income`
-- `missing_time_on_site`
-- `Engagement_service`
-- `Campaign_freq`
-- `Income_per_page`
-- `Product_Interest`
-- `Discount_Engagement`
+### Missingness Features
 
-These features were designed to capture missingness, engagement, campaign exposure, browsing behaviour, and customer interest.
+* `missing_income`
+* `missing_time_on_site`
+
+These features indicate whether important customer information was originally missing.
+
+For example:
+
+```python
+df['missing_income'] = df['Income'].isnull().astype(int)
+```
+
+The analysis also compared conversion rates between customers with missing and non-missing values to determine whether missingness itself could contain predictive information.
+
+### Behavioural Features
+
+Additional engineered features were used to capture:
+
+* Customer engagement
+* Campaign exposure
+* Income relative to browsing activity
+* Product interest
+* Discount engagement
+
+---
 
 ## ⚙️ Data Preprocessing
 
-The preprocessing pipeline included:
+The preprocessing workflow included:
 
-- Handling numerical and categorical features
-- One-hot encoding for categorical variables
-- Standard scaling for numerical variables
-- Train-test split
-- Pipeline-based preprocessing using Scikit-learn
+* Handling missing numerical values
+* Separating numerical and categorical variables
+* Encoding categorical variables
+* Scaling numerical features where required
+* Train-test splitting
+* Pipeline-based preprocessing using Scikit-learn
 
-Categorical variables included:
+Numerical variables include:
 
-- Device Type
-- Traffic Source
+```text
+Age
+Income
+Pages_Viewed
+Products_Viewed
+Time_On_Site
+Previous_Purchases
+```
+
+Categorical/discrete variables include:
+
+```text
+City_Tier
+Device_Type
+Traffic_Source
+Discount_Seen
+Browser_Version
+Campaign_Code
+```
+
+The dataset contains **3 categorical/object columns initially identified as non-numeric?**
+
+> Note: `City_Tier`, `Discount_Seen`, `Browser_Version`, and `Campaign_Code` are stored as numeric values in the source dataset, while `Device_Type` and `Traffic_Source` are object/string variables.
+
+---
 
 ## 🤖 Machine Learning Models
 
-Three classification models were evaluated:
+Three classification algorithms were evaluated:
 
-1. **Logistic Regression**
-2. **XGBoost Classifier**
-3. **CatBoost Classifier**
+### 1. Logistic Regression
+
+Used as a baseline classification model and provides interpretable probability estimates.
+
+### 2. XGBoost Classifier
+
+A gradient-boosting model capable of capturing nonlinear relationships and feature interactions.
+
+### 3. CatBoost Classifier
+
+A gradient-boosting algorithm designed to work effectively with categorical features.
+
+---
+
+## 📈 Model Evaluation
+
+Models were evaluated using classification metrics such as:
+
+* Accuracy
+* Precision
+* Recall
+* F1 Score
+* ROC-AUC
+
+Because the objective is to identify potential converters, **F1 score and recall for the positive class** are particularly important.
 
 ### Model Performance
 
-| Model | Accuracy | F1 Score | ROC-AUC |
-|------|----------|----------|---------|
-| Logistic Regression | 70.30% | 0.365 | 0.737 |
-| XGBoost | 67.15% | 0.391 | 0.682 |
-| CatBoost | — | 0.399 | — |
+| Model               | Accuracy | F1 Score | ROC-AUC |
+| ------------------- | -------: | -------: | ------: |
+| Logistic Regression |   70.30% |    0.365 |   0.737 |
+| XGBoost             |   67.15% |    0.391 |   0.682 |
+| CatBoost            |        — |    0.399 |       — |
 
-The models showed relatively low recall for the positive conversion class at the default 0.50 threshold, motivating further threshold analysis.
+---
 
-## 🎯 Threshold Optimization
+## 🎯 Probability Threshold Optimization
 
-Since conversion prediction is a classification problem where correctly identifying potential converters is important, different probability thresholds were evaluated using the **F1 score**.
+A default classification threshold of `0.50` is not always optimal, particularly when the goal is to identify as many potential converters as possible.
 
-For Logistic Regression, the F1 score improved from:
+Therefore, different probability thresholds were evaluated using the **F1 score**.
 
-- **0.365 at threshold 0.50**
-- **0.580 at threshold 0.28**
+For Logistic Regression:
 
-At the optimized threshold of **0.28**:
+| Threshold |  F1 Score |
+| --------: | --------: |
+|      0.50 |     0.365 |
+|  **0.28** | **0.580** |
 
-- **F1 Score:** 0.580
-- **Accuracy:** 65.80%
-- **Precision (Converted):** 0.47
-- **Recall (Converted):** 0.77
+At the optimized threshold of **0.28**, the model achieved:
 
-The lower threshold substantially improved recall for the conversion class, making the model more suitable when identifying potential converters is prioritized.
+* **F1 Score:** 0.580
+* **Accuracy:** 65.80%
+* **Precision:** 0.47
+* **Recall:** 0.77
 
-## 💡 Key Takeaways
+The lower threshold increased recall, allowing the model to identify a larger proportion of potential converters.
 
-- Customer conversion can be modeled using demographic, engagement, browsing, and campaign-related features.
-- Default classification thresholds may not be optimal for imbalanced classification problems.
-- Threshold tuning significantly improved the F1 score for the conversion class.
-- Logistic Regression achieved a **ROC-AUC of 0.737** and reached an **F1 score of 0.580** after threshold optimization.
-- Feature engineering around engagement, campaign frequency, product interest, and missingness provided additional behavioural signals.
+---
 
-## 💻 Tech Stack
+## 💡 Key Insights
 
-- Python
-- Pandas
-- NumPy
-- Scikit-learn
-- XGBoost
-- CatBoost
-- Matplotlib
-- Seaborn
-- Jupyter Notebook
+* Customer conversion can be predicted using demographic, engagement, browsing, and marketing-related variables.
+* Customer engagement signals such as pages viewed, products viewed, and time spent on site can provide useful behavioural information.
+* Missingness itself can contain information about customer behaviour and was therefore represented using additional indicator variables.
+* A default probability threshold of 0.50 was not optimal for the conversion objective.
+* Threshold optimization substantially improved the F1 score of Logistic Regression from **0.365 to 0.580**.
+* At the optimized threshold, recall increased to **0.77**, making the model more suitable when identifying potential converters is prioritized.
+
+---
+
+## 🧰 Tech Stack
+
+* **Python**
+* **Pandas**
+* **NumPy**
+* **Scikit-learn**
+* **XGBoost**
+* **CatBoost**
+* **Matplotlib**
+* **Seaborn**
+* **Jupyter Notebook / Google Colab**
+
+---
 
 ## 📁 Project Structure
 
@@ -137,19 +238,29 @@ Customer-Conversion-Prediction/
 │
 ├── Customer_Conversion.ipynb
 ├── README.md
+│
 └── data/
     ├── train.csv
     ├── public_test.csv
     └── private_test.csv
+```
+
+---
 
 ## 🚀 Future Improvements
 
-- Hyperparameter tuning
-- Cross-validation
-- Feature importance and model explainability
-- ROC-AUC and Precision-Recall curve analysis
-- Probability calibration
-- Deployment as an interactive prediction application
+Potential improvements include:
+
+* Hyperparameter tuning
+* Cross-validation
+* Feature importance analysis
+* SHAP-based model explainability
+* ROC-AUC and Precision-Recall curve analysis
+* Probability calibration
+* Model comparison using cross-validation
+* Deployment as an interactive prediction application
+
+---
 
 ## 👩‍💻 Author
 
